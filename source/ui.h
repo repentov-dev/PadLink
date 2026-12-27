@@ -1,5 +1,5 @@
 #pragma once
-// Silvex Gamepad graphical UI (SDL2 + SDL2_ttf + SDL2_gfx), 1280x720.
+// PadLink graphical UI (SDL2 + SDL2_ttf + SDL2_gfx), 1280x720.
 // Pure drawing: no libnx calls in here, so the same code renders preview
 // screenshots on a PC (see tools/ui_preview.c).
 #include <stdbool.h>
@@ -48,6 +48,9 @@ typedef struct {
     bool show_motion;
     bool touch_passthrough;                // Cemu: screen touches go to the PC, no Stop button
     bool touching; int touch_x, touch_y;
+    // Silvex Gamepad mode: the face-button layout can be changed while running.
+    bool show_layout;
+    bool layout_switch;                    // true = Switch labels, false = Xbox positions
     const char *motion_text;               // "console", "controller", ...
     float accel[3];                        // in G, any orientation; drawn as tilt
     // footer
@@ -76,6 +79,6 @@ void ui_draw_list(const UiList *l);
 void ui_draw_error(const UiError *e);
 
 // Touch hit testing for the last drawn screen. Returns an item index or -1.
-// Home: card index, or 6 = Quit.  Run: 0 = Stop button.
+// Home: card index, or 6 = Quit.  Run: 0 = Stop button, 1 = Layout switch.
 // List: row index, or 1000 + row for the "<" arrow, 2000 + row for ">", 9999 = Back.
 int ui_hit(int x, int y);

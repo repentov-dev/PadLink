@@ -6,7 +6,6 @@
 
 #define PADLINK_UDP_PORT   47111
 #define PADLINK_SILVEX_UDP_PORT 47112
-#define PADLINK_DATA_DIR   "sdmc:/switch/Silvex Gamepad"
 #define PADLINK_MAGIC0     'P'
 #define PADLINK_MAGIC1     'L'
 #define PADLINK_VERSION    1

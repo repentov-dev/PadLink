@@ -2,9 +2,11 @@
 #include <switch.h>
 
 // User settings, edited on the Settings screen and saved to
-// sdmc:/switch/Silvex Gamepad/settings.ini (plain key=value, safe to delete).
+// sdmc:/switch/padlink/settings.ini (plain key=value, safe to delete).
 typedef enum { MOTION_AUTO, MOTION_CONTROLLER, MOTION_CONSOLE, MOTION_OFF, MOTION_COUNT } MotionSource;
 typedef enum { LAYOUT_POSITION, LAYOUT_LABEL, LAYOUT_COUNT } ButtonLayout;
+// Silvex Gamepad mode: Xbox = buttons follow their physical positions, Switch = Switch labels.
+typedef enum { SILVEX_LAYOUT_XBOX = 0, SILVEX_LAYOUT_SWITCH = 1 } SilvexLayout;
 
 typedef struct {
     MotionSource motion;
@@ -12,6 +14,7 @@ typedef struct {
     float gyro_scale;         // 0.5 .. 3.0
     bool  low_latency;        // true: report at every USB poll; false: every 8 ms like a real Pro Controller
     ButtonLayout xbox_layout; // how Switch A/B/X/Y map to Xbox buttons
+    SilvexLayout silvex_layout; // face-button layout for the Silvex Gamepad mode
     bool  autostart;          // skip the menu and start the last mode (hold B while launching to see the menu)
     int   last_mode;
 } Settings;

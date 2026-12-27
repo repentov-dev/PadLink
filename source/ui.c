@@ -1,4 +1,4 @@
-// Silvex Gamepad graphical UI. See ui.h.
+// PadLink graphical UI. See ui.h.
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -313,7 +313,7 @@ void ui_draw_home(const UiHome *h) {
     // brand
     disc(64 + 30, 64, 30, 0xe8394d, 255);
     icon(UI_ICON_GAMEPAD, 64 + 30, 64, 44, TEXT);
-    text(FONT(F44, 1), "Silvex Gamepad", 140, 50, TEXT, AL_LEFT);
+    text(FONT(F44, 1), "PadLink", 140, 50, TEXT, AL_LEFT);
     text(FONT(F22, 0), "Use this Switch as a controller", 142, 88, DIM, AL_LEFT);
     char v[32]; snprintf(v, sizeof v, "v%s", h->version);
     int vw = text_w(FONT(F18, 0), v) + 28;
@@ -453,6 +453,16 @@ void ui_draw_run(const UiRun *v, uint32_t ms) {
         disc(lx + 12, y, 5, v->accent, 255);
         int n = text_lines(FONT(F22, 0), v->lines[i], lx + 32, y, 30, DIM, AL_LEFT);
         y += n * 30 + 22;
+    }
+
+    if (v->show_layout) {
+        int bx = lx, by = y + 4, bw = 300, bh = 50;
+        rbox(bx, by, bw, bh, 25, mix(PANEL, v->accent, 0.22f), 255);
+        rframe(bx, by, bw, bh, 25, 2, mix(PANEL, v->accent, 0.55f), 255);
+        text(FONT(F22, 1), v->layout_switch ? "Layout: Switch" : "Layout: Xbox",
+             bx + bw / 2, by + bh / 2, TEXT, AL_CENTER);
+        text(FONT(F18, 0), "tap to change", bx + bw + 18, by + bh / 2, FAINT, AL_LEFT);
+        hit_add(bx, by, bw, bh, 1);
     }
 
     // right column

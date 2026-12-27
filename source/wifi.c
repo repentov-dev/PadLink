@@ -1,10 +1,11 @@
-// wifi.c - Wi-Fi mode: UDP to Silvex Gamepad on the Mac (or the PC receiver for Cemu).
+// wifi.c - Wi-Fi modes: UDP to the PC receiver or to Silvex on the Mac.
 // Only uses the normal socket service, so it can't disturb usb or bluetooth sysmodules.
 //
 // Discovery: until the PC answers, packets go to the subnet broadcast address
 // (e.g. 192.168.1.255). The receiver echoes every packet back, and the first echo
 // tells us the PC's address; after that we send unicast. If your router blocks
-// broadcast, put the Mac's IP in sdmc:/switch/Silvex Gamepad/mac_ip.txt (one line).
+// broadcast, put its IP in sdmc:/switch/padlink/pc_ip.txt (PC mode) or
+// silvex_ip.txt (Silvex Gamepad mode), one line each.
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,8 +31,14 @@ static u32  s_rtt_n, s_rtt_i;
 
 static u64 now_us(void) { return armTicksToNs(armGetSystemTick()) / 1000ULL; }
 
+static const char *fixed_peer_file(void) {
+    return s_port == PADLINK_SILVEX_UDP_PORT ? "silvex_ip.txt" : "pc_ip.txt";
+}
+
 static void load_fixed_peer(void) {
-    FILE *f = fopen(PADLINK_DATA_DIR "/mac_ip.txt", "r");
+    char path[96];
+    snprintf(path, sizeof path, "sdmc:/switch/padlink/%s", fixed_peer_file());
+    FILE *f = fopen(path, "r");
     if (!f) return;
     char buf[32] = {0};
     if (fgets(buf, sizeof buf, f)) {
@@ -42,7 +49,8 @@ static void load_fixed_peer(void) {
             s_peer.sin_port = htons(s_port);
             s_peer.sin_addr = a;
             s_peer_known = s_fixed_peer = true;
-            LOG("mac_ip.txt: sending to %s", buf);
+            s_last_echo_us = now_us();
+            LOG("%s: sending to %s", fixed_peer_file(), buf);
         }
     }
     fclose(f);
@@ -53,6 +61,7 @@ Result wifiInit(void) { return wifiInitPort(PADLINK_UDP_PORT); }
 Result wifiInitPort(u16 port) {
     s_port = port;
     s_peer_known = s_fixed_peer = false;
+    s_last_echo_us = 0;
     Result rc = nifmInitialize(NifmServiceType_User);
     LOG_RC("nifmInitialize", rc);
     if (R_FAILED(rc)) return rc;
@@ -62,7 +71,7 @@ Result wifiInitPort(u16 port) {
     rc = nifmGetCurrentIpConfigInfo(&ip, &mask, &gw, &dns1, &dns2);
     LOG_RC("nifmGetCurrentIpConfigInfo", rc);
     if (R_FAILED(rc) || ip == 0) {
-        LOG("No network. Connect the Switch to the same Wi-Fi as the PC first.");
+        LOG("No network. Connect the Switch to the same Wi-Fi as the receiver first.");
         return R_FAILED(rc) ? rc : MAKERESULT(Module_Libnx, LibnxError_NotFound);
     }
 
@@ -107,9 +116,11 @@ Result wifiSendRaw(const void *pkt, size_t len) {
     ssize_t n = sendto(s_sock, pkt, len, 0, (const struct sockaddr *)dst, sizeof *dst);
     if (n != (ssize_t)len) { s_send_errors++; return MAKERESULT(Module_Libnx, LibnxError_IoError); }
     s_sent++;
-    // PC went quiet for 3 s (receiver restarted?): fall back to broadcast discovery.
-    if (s_peer_known && !s_fixed_peer && now_us() - s_last_echo_us > 3000000ULL) {
+    // The receiver went quiet for 3 s (restarted, or the saved IP changed):
+    // fall back to broadcast discovery.
+    if (s_peer_known && now_us() - s_last_echo_us > 3000000ULL) {
         s_peer_known = false;
+        s_fixed_peer = false;
         LOG("No echo for 3 s, searching for the receiver again");
     }
     return 0;
