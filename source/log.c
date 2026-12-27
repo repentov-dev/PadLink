@@ -15,10 +15,10 @@ void logUnlock(void) { mutexUnlock(&s_lock); }
 
 void logOpen(void) {
     mkdir("sdmc:/switch", 0777);
-    mkdir("sdmc:/switch/padlink", 0777);
-    s_log = fopen("sdmc:/switch/padlink/padlink.log", "a");
+    mkdir("sdmc:/switch/Silvex Gamepad", 0777);
+    s_log = fopen("sdmc:/switch/Silvex Gamepad/silvex-gamepad.log", "a");
     if (s_log) {
-        fprintf(s_log, "\n===== PadLink " PADLINK_APP_VERSION " start, HOS %u.%u.%u, AMS %s =====\n",
+        fprintf(s_log, "\n===== Silvex Gamepad " PADLINK_APP_VERSION " start, HOS %u.%u.%u, AMS %s =====\n",
                 HOSVER_MAJOR(hosversionGet()), HOSVER_MINOR(hosversionGet()), HOSVER_MICRO(hosversionGet()),
                 hosversionIsAtmosphere() ? "yes" : "no");
         fflush(s_log);

@@ -1,5 +1,5 @@
 #pragma once
-// PadLink graphical UI (SDL2 + SDL2_ttf + SDL2_gfx), 1280x720.
+// Silvex Gamepad graphical UI (SDL2 + SDL2_ttf + SDL2_gfx), 1280x720.
 // Pure drawing: no libnx calls in here, so the same code renders preview
 // screenshots on a PC (see tools/ui_preview.c).
 #include <stdbool.h>

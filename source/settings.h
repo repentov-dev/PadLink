@@ -2,7 +2,7 @@
 #include <switch.h>
 
 // User settings, edited on the Settings screen and saved to
-// sdmc:/switch/padlink/settings.ini (plain key=value, safe to delete).
+// sdmc:/switch/Silvex Gamepad/settings.ini (plain key=value, safe to delete).
 typedef enum { MOTION_AUTO, MOTION_CONTROLLER, MOTION_CONSOLE, MOTION_OFF, MOTION_COUNT } MotionSource;
 typedef enum { LAYOUT_POSITION, LAYOUT_LABEL, LAYOUT_COUNT } ButtonLayout;
 

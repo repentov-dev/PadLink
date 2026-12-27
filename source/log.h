@@ -1,6 +1,6 @@
 #pragma once
 // Crash-safe step log on the SD card: every line is flushed and fsync'd, so if the
-// console crashes, the last line in sdmc:/switch/padlink/padlink.log is the last
+// console crashes, the last line in sdmc:/switch/Silvex Gamepad/silvex-gamepad.log is the last
 // step that finished. Lines also go to the on-screen console.
 #include <switch.h>
 

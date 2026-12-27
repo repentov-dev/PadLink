@@ -11,7 +11,7 @@
 //   10 <cnt> <rumble x8>                     rumble only (ignored)
 // Input report 0x30 = buttons, two 12-bit sticks, then 3 IMU samples (accel + gyro).
 //
-// Everything here is written for PadLink; no code was copied from other projects.
+// Everything here is written for Silvex Gamepad; no code was copied from other projects.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

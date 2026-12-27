@@ -1,4 +1,4 @@
-// PadLink - use a modded Nintendo Switch (Split Pad Pro / Joy-Cons) as a USB
+// Silvex Gamepad - PadLink fork. Adds a Wi-Fi mode for Silvex on the Mac.
 // controller for a Switch 2, a Switch, or a PC.
 //
 // Threads: the main thread draws the SDL2 UI (vsync'd, 60 fps). While a mode
@@ -26,7 +26,7 @@ typedef enum {
     MODE_SWITCH = 0,   // Pro Controller over USB (Switch 2 / Switch / Steam)
     MODE_XBOX,         // XInput over USB (Windows / Linux)
     MODE_GAMEPAD,      // generic USB HID gamepad
-    MODE_WIFI,         // UDP to the PC receiver
+    MODE_SILVEX,       // UDP to Silvex Gamepad on the Mac
     MODE_CEMU,         // Wi-Fi + motion + touch to the PC receiver, served to Cemu (Wii U)
     MODE_VENDOR,       // advanced: USB to the PC receiver
     MODE_HIDTEST,      // advanced: USB HID descriptors only (crash test)
@@ -39,12 +39,12 @@ static const UiCard k_cards[NCARDS] = {
     { "Xbox controller",   "Nothing to install on the PC",     "USB · Windows · Linux",    UI_ICON_XBOX,    0x3ccf4e },
     { "Wii U (Cemu)",      "GamePad with touch and motion",    "Wi-Fi · Cemu on PC",       UI_ICON_TABLET,  0x26c6da },
     { "Generic gamepad",   "Standard USB gamepad, no motion",  "USB · PC · Mac · Android", UI_ICON_GAMEPAD, 0x4c9dff },
-    { "PC over Wi-Fi",     "No cable, needs the PC receiver",  "Wi-Fi · Windows · Linux",  UI_ICON_WIFI,    0xb57bff },
+    { "Silvex Gamepad",    "Wi-Fi controller for Silvex on Mac", "Wi-Fi · Silvex",           UI_ICON_WIFI,    0xb57bff },
     { "Settings",          "Motion, latency, layout, tools",   "",                         UI_ICON_WRENCH,  0x9aa3b5 },
 };
-static const int k_card_mode[NCARDS] = { MODE_SWITCH, MODE_XBOX, MODE_CEMU, MODE_GAMEPAD, MODE_WIFI, -1 };
+static const int k_card_mode[NCARDS] = { MODE_SWITCH, MODE_XBOX, MODE_CEMU, MODE_GAMEPAD, MODE_SILVEX, -1 };
 static const char *k_mode_title[MODE_COUNT] = {
-    "Switch 2 / Switch", "Xbox controller", "Generic gamepad", "PC over Wi-Fi", "Wii U (Cemu)", "USB to PC receiver", "USB HID test",
+    "Switch 2 / Switch", "Xbox controller", "Generic gamepad", "Silvex Gamepad", "Wii U (Cemu)", "USB to PC receiver", "USB HID test",
 };
 static const UiIcon k_mode_icon[MODE_COUNT] = {
     UI_ICON_SWITCH, UI_ICON_XBOX, UI_ICON_GAMEPAD, UI_ICON_WIFI, UI_ICON_TABLET, UI_ICON_USB, UI_ICON_WRENCH,
@@ -98,7 +98,7 @@ static Result mode_start(Mode m) {
         case MODE_SWITCH:  return proconInit();
         case MODE_XBOX:    return xinputInit();
         case MODE_GAMEPAD: return usbHidInit(2);
-        case MODE_WIFI:    return wifiInit();
+        case MODE_SILVEX:  return wifiInitPort(PADLINK_SILVEX_UDP_PORT);
         case MODE_CEMU: {
             Result rc = wifiInit();
             if (R_SUCCEEDED(rc)) motionStart();
@@ -115,7 +115,7 @@ static void mode_stop(Mode m) {
         case MODE_SWITCH:  proconExit(); break;
         case MODE_XBOX:    xinputExit(); break;
         case MODE_GAMEPAD: case MODE_HIDTEST: usbHidExit(); break;
-        case MODE_WIFI:    wifiExit(); break;
+        case MODE_SILVEX:  wifiExit(); break;
         case MODE_CEMU:    motionStop(); wifiExit(); break;
         case MODE_VENDOR:  usbVendorExit(); break;
         default: break;
@@ -174,7 +174,7 @@ static void worker_main(void *arg) {
                     wifiPoll();
                 }
                 break;
-            case MODE_WIFI:
+            case MODE_SILVEX:
                 if (dirty || t - last_send >= 4000) {
                     inputToPacket(&in, &pkt, seq++);
                     src = wifiSend(&pkt);
@@ -298,17 +298,20 @@ static void fill_run_view(Mode m, UiRun *v, char *stat, size_t stat_n, char *st,
             }
             break;
         }
-        case MODE_WIFI: {
+        case MODE_SILVEX: {
             WifiStats w; wifiGetStats(&w);
             if (w.peer_known) {
                 v->status = UI_ST_CONNECTED; v->status_text = "Connected - play!";
-                snprintf(stat, stat_n, "PC %s  ·  round trip %.1f ms (worst %.0f)", w.peer_ip, w.rtt_median_ms, w.rtt_max_ms);
+                snprintf(stat, stat_n, "Mac %s  ·  round trip %.1f ms (worst %.0f)", w.peer_ip, w.rtt_median_ms, w.rtt_max_ms);
+                v->lines[0] = "Silvex Gamepad is connected to Silvex";
+                v->lines[1] = "Keep the Switch and the Mac on the same Wi-Fi";
+                v->lines[2] = "";
             } else {
-                v->status = UI_ST_WAITING; v->status_text = "Looking for the receiver...";
+                v->status = UI_ST_WAITING; v->status_text = "Looking for Silvex...";
+                v->lines[0] = "Turn on Silvex Gamepad in Silvex on the Mac";
+                v->lines[1] = "Keep the Switch and the Mac on the same Wi-Fi";
+                v->lines[2] = "If it cannot find Silvex, put the Mac IP in\nmac_ip.txt on the SD card";
             }
-            v->lines[0] = "Run PadLink Receiver on the PC\n(PadLink-PC-receiver.zip on the GitHub page)";
-            v->lines[1] = "Keep the Switch and the PC on the same network";
-            v->lines[2] = "Turn off Wi-Fi power saving on the PC";
             break;
         }
         default: break;
@@ -351,9 +354,9 @@ static void run_mode(Mode m) {
 
     if (R_FAILED(W.start_rc)) {
         char d[96];
-        snprintf(d, sizeof d, "Error 0x%X (%04d-%04d)  ·  log: sdmc:/switch/padlink/padlink.log",
+        snprintf(d, sizeof d, "Error 0x%X (%04d-%04d)  ·  log: sdmc:/switch/Silvex Gamepad/silvex-gamepad.log",
                  (unsigned)W.start_rc, 2000 + R_MODULE(W.start_rc), R_DESCRIPTION(W.start_rc));
-        if (m == MODE_WIFI || m == MODE_CEMU) error_screen("Couldn't start Wi-Fi", "Is the Switch connected to a Wi-Fi network?", d);
+        if (m == MODE_SILVEX || m == MODE_CEMU) error_screen("Couldn't start Wi-Fi", "Is the Switch connected to a Wi-Fi network?", d);
         else error_screen("Couldn't start USB", "Close DBI, Goldleaf, Tinfoil or anything else\nthat uses USB, then try again.", d);
     }
 }
@@ -373,7 +376,7 @@ static void settings_screen(void) {
         "How strongly turning the Switch turns the camera.",
         "Lowest sends a fresh report at every USB poll. Standard behaves exactly\nlike a real Pro Controller (8 ms). Use it if something acts up.",
         "By position: the bottom button is always Xbox A.\nBy label: the Switch A button is Xbox A.",
-        "Skip the menu and start the last used mode right away.\nHold B while PadLink starts to get the menu back.",
+        "Skip the menu and start the last used mode right away.\nHold B while Silvex Gamepad starts to get the menu back.",
         "USB to the PC receiver, and a USB test for troubleshooting crashes.",
     };
     int sel = 0;
@@ -460,7 +463,7 @@ int main(void) {
     hidInitializeTouchScreen();
 
     if (SDL_Init(SDL_INIT_VIDEO) < 0) { LOG("SDL_Init: %s", SDL_GetError()); logClose(); return 1; }
-    SDL_Window *win = SDL_CreateWindow("PadLink", 0, 0, UI_W, UI_H, 0);
+    SDL_Window *win = SDL_CreateWindow("Silvex Gamepad", 0, 0, UI_W, UI_H, 0);
     SDL_Renderer *ren = win ? SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC) : NULL;
     PlFontData font = { 0 };
     Result prc = plInitialize(PlServiceType_User);

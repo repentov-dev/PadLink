@@ -4,11 +4,12 @@
 #include <sys/stat.h>
 #include "settings.h"
 
-#define SETTINGS_PATH "sdmc:/switch/padlink/settings.ini"
+#define SETTINGS_PATH "sdmc:/switch/Silvex Gamepad/settings.ini"
 
 Settings g_settings = {
     .motion = MOTION_AUTO, .invert = { false, false, false }, .gyro_scale = 1.0f,
-    .low_latency = true, .xbox_layout = LAYOUT_POSITION, .autostart = false, .last_mode = 0,
+    // Silvex Gamepad fork: start the Silvex mode directly; hold B at launch for the menu.
+    .low_latency = true, .xbox_layout = LAYOUT_POSITION, .autostart = true, .last_mode = 3,
 };
 
 const char *motionSourceName(MotionSource m) {
@@ -41,7 +42,7 @@ void settingsLoad(void) {
 
 void settingsSave(void) {
     mkdir("sdmc:/switch", 0777);
-    mkdir("sdmc:/switch/padlink", 0777);
+    mkdir("sdmc:/switch/Silvex Gamepad", 0777);
     FILE *f = fopen(SETTINGS_PATH, "w");
     if (!f) return;
     fprintf(f, "motion=%d\ninvert_x=%d\ninvert_y=%d\ninvert_z=%d\ngyro_scale_pct=%d\n"

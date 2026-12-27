@@ -82,8 +82,8 @@ static Result set_device(void) {
     u8 iM = 0, iP = 0, iS = 0;
     static const u16 langs[1] = { 0x0409 };
     rc = usbDsAddUsbLanguageStringDescriptor(NULL, langs, 1);
-    if (R_SUCCEEDED(rc)) rc = usbDsAddUsbStringDescriptor(&iM, "PadLink");
-    if (R_SUCCEEDED(rc)) rc = usbDsAddUsbStringDescriptor(&iP, "Controller (PadLink)");
+    if (R_SUCCEEDED(rc)) rc = usbDsAddUsbStringDescriptor(&iM, "Silvex Gamepad");
+    if (R_SUCCEEDED(rc)) rc = usbDsAddUsbStringDescriptor(&iP, "Controller (Silvex Gamepad)");
     if (R_SUCCEEDED(rc)) rc = usbDsAddUsbStringDescriptor(&iS, "PL0001");
     if (R_FAILED(rc)) return rc;
     struct usb_device_descriptor dev = {

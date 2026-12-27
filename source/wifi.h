@@ -10,6 +10,7 @@ typedef struct {
 } WifiStats;
 
 Result wifiInit(void);
+Result wifiInitPort(u16 port);
 void   wifiExit(void);
 Result wifiSend(const PadlinkPacket *pkt);
 Result wifiSendRaw(const void *pkt, size_t len);

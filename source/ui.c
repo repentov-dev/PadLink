@@ -1,4 +1,4 @@
-// PadLink graphical UI. See ui.h.
+// Silvex Gamepad graphical UI. See ui.h.
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -313,7 +313,7 @@ void ui_draw_home(const UiHome *h) {
     // brand
     disc(64 + 30, 64, 30, 0xe8394d, 255);
     icon(UI_ICON_GAMEPAD, 64 + 30, 64, 44, TEXT);
-    text(FONT(F44, 1), "PadLink", 140, 50, TEXT, AL_LEFT);
+    text(FONT(F44, 1), "Silvex Gamepad", 140, 50, TEXT, AL_LEFT);
     text(FONT(F22, 0), "Use this Switch as a controller", 142, 88, DIM, AL_LEFT);
     char v[32]; snprintf(v, sizeof v, "v%s", h->version);
     int vw = text_w(FONT(F18, 0), v) + 28;

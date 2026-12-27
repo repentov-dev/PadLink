@@ -37,10 +37,10 @@ include $(DEVKITPRO)/libnx/switch_rules
 #   of a homebrew executable (.nro). This is intended to be used for sysmodules.
 #   NACP building is skipped as well.
 #---------------------------------------------------------------------------------
-TARGET		:=	padlink
-APP_TITLE	:=	PadLink
-APP_AUTHOR	:=	PadLink
-APP_VERSION	:=	1.2.0
+TARGET		:=	silvex-gamepad
+APP_TITLE	:=	Silvex Gamepad
+APP_AUTHOR	:=	Silvex Gamepad
+APP_VERSION	:=	1.2.0-silvex
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data

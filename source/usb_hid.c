@@ -13,8 +13,8 @@
 //     SetupEvent / CtrlIn / CtrlOut calls.
 //  5. Every usb:ds buffer is 0x1000-aligned, and usbDsExit() always runs on exit.
 //
-// PadLink adds crash bisecting: every usb:ds call is logged (fsync'd) to
-// sdmc:/switch/padlink/padlink.log, and the setup runs in stages:
+// Silvex Gamepad adds crash bisecting: every usb:ds call is logged (fsync'd) to
+// sdmc:/switch/Silvex Gamepad/padlink.log, and the setup runs in stages:
 //   stage 1: HID interface + HID class descriptor + interrupt IN endpoint, but NO
 //            control-request thread (the PC can't read the report descriptor, so it
 //            won't work as a gamepad; this only tests whether descriptors crash usb).
